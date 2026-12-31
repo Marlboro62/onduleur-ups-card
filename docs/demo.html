@@ -100,7 +100,7 @@
         <button data-v="mobile">Téléphone</button><button data-v="large">Tablette / PC</button></div></div>
       <h2 style="margin-top:20px">Carte</h2>
       <div class="ctl"><div class="ctl-l">Onduleur</div><div class="seg" data-key="model">
-        <button data-v="eaton">Eaton 3S 850 (noms en français)</button><button data-v="apc">APC Back-UPS (noms en anglais)</button></div></div>
+        <button data-v="eaton">Eaton Ellipse PRO 850 (noms en français)</button><button data-v="apc">APC Back-UPS (noms en anglais)</button></div></div>
       <div class="ctl"><div class="ctl-l">Détails (<code>show_details</code>)</div><div class="seg" data-key="details">
         <button data-v="on">Affichés</button><button data-v="off">Masqués</button></div></div>
       <h2 style="margin-top:20px">Situation simulée</h2>
@@ -157,7 +157,7 @@
     const states = {};
     const entities = {};
     const dev = state.model === "eaton"
-      ? { id: "dev_eaton", name: "Onduleur", model: "Eaton 3S 850", manufacturer: "EATON", sw_version: "02.08.0010" }
+      ? { id: "dev_eaton", name: "Onduleur", model: "Eaton Ellipse PRO 850", manufacturer: "EATON", sw_version: "01.10.0000" }
       : { id: "dev_apc", name: "Back-UPS", model: "Back-UPS RS 900G", manufacturer: "American Power Conversion", sw_version: "879.L4 .I" };
     const add = (obj, st, attrs = {}, tk) => {
       const id = obj.includes(".") ? obj : `sensor.${obj}`;
@@ -184,7 +184,7 @@
       add(p + "etat_du_signal_sonore", "disabled", {}, "ups_beeper_status");
       add(p + "delai_d_arret_de_l_onduleur", 20, { unit_of_measurement: "s" }, "ups_delay_shutdown");
       add(p + "delai_de_redemarrage_de_la_charge", 30, { unit_of_measurement: "s" }, "ups_delay_start");
-      add(p + "powershare_outlet_1", "PowerShare Outlet 1", {});
+      add("switch.onduleur_prise_1", outlet.on ? "on" : "off", { friendly_name: "Onduleur Prise 1" });
     } else {
       add(p + "status_data", state.scene);
       add(p + "status", v.display);
@@ -206,7 +206,7 @@
       states, entities, devices: { [dev.id]: dev },
       themes: { darkMode: state.page === "dark" }, language: "fr",
       callService: async (domain, service, data) => {
-        if (domain === "switch" && service === "toggle" && data?.entity_id === "switch.back_ups_outlet_1") { outlet.on = !outlet.on; render(); }
+        if (domain === "switch" && service === "toggle" && /_(outlet|prise)_1$/.test(data?.entity_id || "")) { outlet.on = !outlet.on; render(); }
       },
     };
   }
